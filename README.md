@@ -4,8 +4,8 @@ dbexpert watches a database server, detects problems and names the root cause wi
 evidence for it. It runs on your own server and connects to your database from there.
 
 The Community Edition is free. One install monitors one database server. It supports SQL Server,
-Oracle, PostgreSQL, MySQL and MariaDB, ClickHouse and MongoDB. IBM Db2 is supported by the
-Windows install only.
+Oracle, PostgreSQL, MySQL and MariaDB, ClickHouse, MongoDB and IBM Db2, from every install:
+Windows, Ubuntu, macOS and Kubernetes.
 
 This repository holds the downloads, the install steps and the [licence](LICENSE). The product
 is proprietary; its source is not published.
@@ -19,7 +19,7 @@ is proprietary; its source is not published.
 | Ubuntu 24.04 LTS | x86_64 | [dbdiagnostics-ubuntu-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-x64.tar) |
 | Ubuntu 22.04 LTS | x86_64 | [dbdiagnostics-ubuntu-22.04-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-22.04-x64.tar) |
 | macOS | macOS 13 or later, Apple Silicon | [dbdiagnostics-macos-arm64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-macos-arm64.tar) |
-| Kubernetes | x86_64 nodes, Helm 3.14 or later, PostgreSQL 19 | [Helm chart](#kubernetes) |
+| Kubernetes | x86_64 nodes, Helm 3.14 or later, PostgreSQL 19 | [Helm chart](#kubernetes), [full guide](KUBERNETES.md) |
 
 Every release lists the checksums of its files in `SHA256SUMS.txt`. The Windows installer is
 served by app.dbexpert.ai because it is larger than a GitHub release file may be.
@@ -61,7 +61,15 @@ Then open `https://localhost:8081`.
 ### Kubernetes
 
 There is no installer to download. A Helm chart runs the same Linux build as two workloads, the
-console and the scheduler, against a PostgreSQL 19 database you provide.
+console and the scheduler, against a PostgreSQL 19 database you provide. The cluster pulls the
+image and the chart from `ghcr.io/dbexpertai`; nothing is built on your side.
+
+These are the short steps. [KUBERNETES.md](KUBERNETES.md) is the full guide: one Linux server
+with k3s, ingress and TLS, network policy, licensing per cluster, clusters with no internet
+connection, and what was tested.
+
+The cluster needs a default StorageClass (`kubectl get storageclass`). Managed clusters and k3s
+have one; a cluster built with kubeadm has none until a storage provisioner is installed.
 
 1. Create the database and its role, once, as a superuser:
 
@@ -100,8 +108,18 @@ console and the scheduler, against a PostgreSQL 19 database you provide.
    kubectl -n dbdiagnostics exec deploy/dbd-dbdiagnostics-web -- cat /data/taxonomy.key
    ```
 
-The full guide travels with the chart: ingress and TLS, upgrades, network policy, licensing per
-cluster and air-gapped clusters.
+5. Upgrade to a later release. Allow about ten minutes; the account, the activation and the
+   monitored servers are kept.
+
+   ```bash
+   helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version <new chart version> \
+     --namespace dbdiagnostics --reset-then-reuse-values
+   ```
+
+Tested on real clusters with the published chart and image: k3s on one server, managed
+Kubernetes with two nodes, kubeadm with three nodes, and a cluster with no internet connection.
+The [full guide](KUBERNETES.md#what-was-tested) has the list, including what was not tested.
+The same guide travels inside the chart:
 
 ```bash
 helm show readme oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version <chart version>
