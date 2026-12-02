@@ -54,14 +54,13 @@ Evaluating, with no PostgreSQL to hand:
 
 ```bash
 helm install dbd $CHART --version 1.1.2-20 \
-  --namespace dbdiagnostics --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
   --set auth.jwtSecret="$(openssl rand -base64 48)"
 ```
 
 The embedded database is one pod with one volume: no backups, no failover, no tuning for this
-product's write pattern. Fine for an evaluation, not for production.
+product's write pattern. Fine for a demo, not for a customer.
 
 ## One server with k3s
 
@@ -302,25 +301,6 @@ Upgrading from a chart of v1.1.2.13 or earlier leaves that chart's hook Jobs
 (`…-init-1`, `…-init-2`) behind, because Helm does not own hook resources. They are finished and
 harmless; delete them with `kubectl delete job` when you no longer want their logs.
 
-## What was tested
-
-Every line below was run on a real cluster with the published chart and image. Nothing was built
-on the cluster.
-
-| Cluster | What ran |
-|---|---|
-| k3s on one Linux server | Install with the embedded PostgreSQL, activation with a community key, collection from a database pod. |
-| Managed Kubernetes with two nodes, block storage and NetworkPolicy on (DigitalOcean) | Install; upgrades from `1.1.2-18` to `1.1.2-19` and to `1.1.2-20`, which kept the account, the activation and the monitored servers. |
-| kubeadm with three nodes and Longhorn storage | Install. |
-| k3s with all outbound traffic blocked | Install from an image and a chart carried in as files, activation with a pasted key. |
-
-Monitored databases, running as pods in the same cluster: the connection test passed for
-PostgreSQL, MySQL, MariaDB, SQL Server, MongoDB, ClickHouse, Oracle and IBM Db2. Collection was
-confirmed for PostgreSQL and Db2. Under an Enterprise licence, a second monitored server and a
-Kubernetes workload attachment that uses the pod's own ServiceAccount were added and read back.
-
-Not tested: OpenShift, EKS, GKE and AKS, and Helm earlier than 3.14.
-
 ## What this image does not support
 
 * **The local AI chat.** It needs an ollama runtime; in a cluster that is an optional sidecar,
@@ -349,39 +329,8 @@ connection once. A cluster that allows no egress at all still installs and runs.
 
 ## Air-gapped clusters
 
-The cluster cannot pull from `ghcr.io`, so the chart and the image are carried in. On a machine
-with internet access:
-
-```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version 1.1.2-20
-TAG=$(helm show chart dbdiagnostics-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
-docker pull ghcr.io/dbexpertai/dbdiagnostics:$TAG
-docker save ghcr.io/dbexpertai/dbdiagnostics:$TAG -o dbdiagnostics-image.tar
-```
-
-Carry `dbdiagnostics-*.tgz` and `dbdiagnostics-image.tar` to the cluster. Then make the image
-available there, one of two ways:
-
-* **A registry inside your network.** `docker load -i dbdiagnostics-image.tar`, tag and push it
-  to that registry, and install with `--set image.repository=<your registry>/dbdiagnostics`
-  (and `--set imagePullSecrets[0].name=<secret>` when the registry asks for a login).
-* **k3s without a registry.** Import the file on every node:
-  `sudo k3s ctr images import dbdiagnostics-image.tar`.
-
-Install from the chart file instead of the address, with the same settings as in
-[Quick start](#quick-start):
-
-```bash
-helm install dbd ./dbdiagnostics-*.tgz \
-  --namespace dbdiagnostics --create-namespace \
-  --set postgresql.external.host=pg.internal \
-  --set postgresql.external.password='…' \
-  --set auth.jwtSecret="$(openssl rand -base64 48)"
-```
-
-The embedded PostgreSQL needs its image carried in the same way (`postgres:19-alpine`).
-
-Activate by pasting a key: a community key from app.dbexpert.ai/activate, or an offline
-organization licence issued for the machine code (`entrypoint.sh machine-code`), which works with
-no connection by design. Leave the online monitor off. Nothing else is needed from the internet;
-the connection check then shows app.dbexpert.ai as unreachable, which is the expected answer here.
+Mirror the image, set `image.repository` to the mirror and add `imagePullSecrets`. Activate by
+pasting a key: a community key from app.dbexpert.ai/activate, or an offline organization licence
+issued for the machine code (`entrypoint.sh machine-code`), which works with no connection by
+design. Leave the online monitor off. Nothing else is needed from the internet; the connection
+check then shows app.dbexpert.ai as unreachable, which is the expected answer here.
