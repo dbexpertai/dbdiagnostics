@@ -39,7 +39,7 @@ release this guide was published with; the current one is listed at
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbdiagnostics
-helm install dbd $CHART --version 1.1.2-22 \
+helm install dbd $CHART --version 1.1.2-23 \
   --namespace dbdiagnostics --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
@@ -53,7 +53,7 @@ helm install dbd $CHART --version 1.1.2-22 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbd $CHART --version 1.1.2-22 \
+helm install dbd $CHART --version 1.1.2-23 \
   --namespace dbdiagnostics --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -81,7 +81,7 @@ and the chart, with the web UI on a port of the server itself:
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbdiagnostics
-helm install dbd $CHART --version 1.1.2-22 \
+helm install dbd $CHART --version 1.1.2-23 \
   --namespace dbdiagnostics --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -251,7 +251,7 @@ and `pods/portforward`.
 ## Upgrading
 
 ```bash
-helm upgrade dbd $CHART --version 1.1.2-22 --reset-then-reuse-values
+helm upgrade dbd $CHART --version 1.1.2-23 --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -353,7 +353,7 @@ The cluster cannot pull from `ghcr.io`, so the chart and the image are carried i
 with internet access:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version 1.1.2-22
+helm pull oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version 1.1.2-23
 TAG=$(helm show chart dbdiagnostics-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
 docker pull ghcr.io/dbexpertai/dbdiagnostics:$TAG
 docker save ghcr.io/dbexpertai/dbdiagnostics:$TAG -o dbdiagnostics-image.tar
