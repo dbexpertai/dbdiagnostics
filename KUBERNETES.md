@@ -39,7 +39,7 @@ release this guide was published with; the current one is listed at
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbdiagnostics
-helm install dbd $CHART --version 1.1.2-26 \
+helm install dbd $CHART --version 1.1.2-27 \
   --namespace dbdiagnostics --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
@@ -53,7 +53,7 @@ helm install dbd $CHART --version 1.1.2-26 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbd $CHART --version 1.1.2-26 \
+helm install dbd $CHART --version 1.1.2-27 \
   --namespace dbdiagnostics --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -81,7 +81,7 @@ and the chart, with the web UI on a port of the server itself:
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbdiagnostics
-helm install dbd $CHART --version 1.1.2-26 \
+helm install dbd $CHART --version 1.1.2-27 \
   --namespace dbdiagnostics --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -220,8 +220,9 @@ An organization's licence reaches an install in one of two ways:
   organization approves, the install moves into the organization, and it runs on the
   organization's licence from its next licence check.
 * **Offline.** Send the machine code above to your contact at dbexpert.ai and paste the
-  organization licence key you receive under **Settings → License & cloud**. It is issued for that
-  cluster and needs no connection.
+  organization licence key you receive on the activation screen or,
+  later, under **Settings → License & cloud**. It is issued for that cluster and needs no
+  connection.
 
 A pod moves between nodes, so a node is not a usable licence identity. The pod reads the cluster
 identity and **refuses to run licensed if it cannot**. `licensing.clusterIdentity=false` does
@@ -251,7 +252,7 @@ and `pods/portforward`.
 ## Upgrading
 
 ```bash
-helm upgrade dbd $CHART --version 1.1.2-26 --reset-then-reuse-values
+helm upgrade dbd $CHART --version 1.1.2-27 --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -349,11 +350,33 @@ connection once. A cluster that allows no egress at all still installs and runs.
 
 ## Air-gapped clusters
 
-The cluster cannot pull from `ghcr.io`, so the chart and the image are carried in. On a machine
-with internet access:
+The cluster cannot pull from `ghcr.io`, so the chart and the images are carried in.
+
+**The bundle (recommended).** Every release has one file with everything in it:
+`dbdiagnostics-airgap-x64.tar.gz` on the release page
+(<https://github.com/dbexpertai/dbdiagnostics/releases>), about 600 MB. It holds the chart, the
+application image and the PostgreSQL image (linux/amd64, docker-archive), an SBOM of each image,
+`SHA256SUMS`, a `README.txt`, and three scripts. Scan it, carry it in, and in the unpacked
+folder:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version 1.1.2-26
+bash dbd-airgap-install.sh --registry <your registry>/<project>   # pushes both images there
+# or, without a registry, after importing both .tar files on every node:
+bash dbd-airgap-install.sh --no-registry
+```
+
+The script checks the files, the cluster and its storage, creates and keeps the secrets
+(`dbd-secrets.env`, next to the files: keep it), installs with the embedded PostgreSQL and
+waits until the console answers. `--dry-run` checks the files and renders the chart with your
+settings, without touching the cluster or writing into the folder.
+`bash dbd-airgap-diagnose.sh` collects what support needs into one archive, reading no Secret.
+`dbd-airgap-download.sh` builds the same folder from the internet, for a team that prefers to
+fetch it itself.
+
+**By hand.** On a machine with internet access:
+
+```bash
+helm pull oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version 1.1.2-27
 TAG=$(helm show chart dbdiagnostics-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
 docker pull ghcr.io/dbexpertai/dbdiagnostics:$TAG
 docker save ghcr.io/dbexpertai/dbdiagnostics:$TAG -o dbdiagnostics-image.tar
