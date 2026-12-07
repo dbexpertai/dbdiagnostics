@@ -1,4 +1,4 @@
-# Running dbdiagnostics in Kubernetes
+# Running dbexpertAI in Kubernetes
 
 Two workloads against a PostgreSQL you own: the **web UI** (N replicas) and the
 **scheduler** (exactly one). An init **Job** does the schema work. The image runs the same build

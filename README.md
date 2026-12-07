@@ -1,6 +1,6 @@
-# dbexpert Community Edition
+# dbexpertAI Community Edition
 
-dbexpert watches a database server, detects problems and names the root cause with the
+dbexpertAI watches a database server, detects problems and names the root cause with the
 evidence for it. It runs on your own server and connects to your database from there.
 
 The Community Edition is free. One install monitors one database server. It supports SQL Server,
@@ -14,7 +14,7 @@ is proprietary; its source is not published.
 
 | Platform | Requires | Download |
 |---|---|---|
-| Windows | Windows Server 2019, 2022 or 2025 | [dbexpert for Windows](https://app.dbexpert.ai/api/downloads/public/windows) (ISO, about 5 GB) |
+| Windows | Windows Server 2019, 2022 or 2025 | [dbexpertAI for Windows](https://app.dbexpert.ai/api/downloads/public/windows) (ISO, about 5 GB) |
 | Ubuntu 26.04 LTS | x86_64 | [dbdiagnostics-ubuntu-26.04-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-26.04-x64.tar) |
 | Ubuntu 24.04 LTS | x86_64 | [dbdiagnostics-ubuntu-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-x64.tar) |
 | Ubuntu 22.04 LTS | x86_64 | [dbdiagnostics-ubuntu-22.04-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-22.04-x64.tar) |
@@ -39,9 +39,9 @@ answers for an unattended run.
 ### Ubuntu
 
 ```bash
-mkdir -p ~/dbdiagnostics-install
-tar -xf dbdiagnostics-ubuntu-x64.tar -C ~/dbdiagnostics-install
-cd ~/dbdiagnostics-install && sudo ./setup-ubuntu.sh
+mkdir -p ~/dbexpertAI-install
+tar -xf dbdiagnostics-ubuntu-x64.tar -C ~/dbexpertAI-install
+cd ~/dbexpertAI-install && sudo ./setup-ubuntu.sh
 ```
 
 That is the Ubuntu 24.04 file. On Ubuntu 26.04 use `dbdiagnostics-ubuntu-26.04-x64.tar`, on 22.04 use
@@ -51,9 +51,9 @@ That is the Ubuntu 24.04 file. On Ubuntu 26.04 use `dbdiagnostics-ubuntu-26.04-x
 ### macOS
 
 ```bash
-mkdir -p ~/dbdiagnostics-install
-tar -xf dbdiagnostics-macos-arm64.tar -C ~/dbdiagnostics-install
-cd ~/dbdiagnostics-install && sudo ./setup-macos.sh
+mkdir -p ~/dbexpertAI-install
+tar -xf dbdiagnostics-macos-arm64.tar -C ~/dbexpertAI-install
+cd ~/dbexpertAI-install && sudo ./setup-macos.sh
 ```
 
 Then open `https://localhost:8081`.
@@ -190,6 +190,6 @@ Questions and problems: [dbexpert.ai/contact](https://dbexpert.ai/contact).
 
 ## Licence
 
-dbexpert is proprietary software of Uptimesoft Inc., doing business as dbexpert.ai. Use is
+dbexpertAI is proprietary software of Uptimesoft Inc., doing business as dbexpert.ai. Use is
 governed by the [End User License Agreement](LICENSE). Third-party components and their licences
 are listed in `THIRD_PARTY_NOTICES.txt` inside every installer.
