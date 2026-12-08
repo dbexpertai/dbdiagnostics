@@ -39,7 +39,7 @@ release this guide was published with; the current one is listed at
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.1.2-31 \
+helm install dbexpertai $CHART --version 1.1.2-32 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
@@ -53,7 +53,7 @@ helm install dbexpertai $CHART --version 1.1.2-31 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbexpertai $CHART --version 1.1.2-31 \
+helm install dbexpertai $CHART --version 1.1.2-32 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -82,7 +82,7 @@ and the chart, with the web UI on a port of the server itself:
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.1.2-31 \
+helm install dbexpertai $CHART --version 1.1.2-32 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -91,6 +91,11 @@ helm install dbexpertai $CHART --version 1.1.2-31 \
 
 kubectl -n dbexpertai get svc dbexpertai -o jsonpath='{.spec.ports[0].nodePort}{"\n"}'
 ```
+
+Kubernetes picks the port. To choose it (30000–32767), add `--set service.nodePort=32443`; that
+also keeps the address if the release is ever uninstalled and installed again. The air-gap
+installer does this by itself: it keeps the port an install had and remembers it in its secrets
+file (`--node-port` sets another).
 
 Open `https://<the server's address>:<that port>`. The certificate is self-signed until you
 supply one (see [TLS](#tls)), so the browser warns. If the server runs `ufw`, the port has to be
@@ -268,7 +273,7 @@ Keep both files together and off the cluster. The embedded database is for evalu
 no backup of its own. Then upgrade:
 
 ```bash
-helm upgrade dbexpertai $CHART --version 1.1.2-31 --namespace dbexpertai --reset-then-reuse-values
+helm upgrade dbexpertai $CHART --version 1.1.2-32 --namespace dbexpertai --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -337,7 +342,7 @@ An install made then keeps working, and keeps its names when it is upgraded:
   cannot see the cluster, so do not count on the refusal.)
 
   ```bash
-  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-31 \
+  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-32 \
     --namespace dbdiagnostics --reset-then-reuse-values --set legacyName=dbdiagnostics \
     --set image.repository=ghcr.io/dbexpertai/dbexpertai --set image.tag=""
   ```
@@ -431,7 +436,7 @@ fetch it itself.
 **By hand.** On a machine with internet access:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-31
+helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-32
 TAG=$(helm show chart dbexpertai-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
 docker pull ghcr.io/dbexpertai/dbexpertai:$TAG
 docker save ghcr.io/dbexpertai/dbexpertai:$TAG -o dbexpertai-image.tar
