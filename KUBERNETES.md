@@ -8,7 +8,7 @@ as the Ubuntu install, without its bundled PostgreSQL server.
 
 There is one way, for every cluster: this chart, with the image published beside it. Nothing is
 built on your side and no file has to be downloaded first; the cluster pulls
-`ghcr.io/dbexpertai/dbdiagnostics` and the chart from `ghcr.io/dbexpertai/charts`.
+`ghcr.io/dbexpertai/dbexpertai` and the chart from `ghcr.io/dbexpertai/charts`.
 
 | You have | Follow |
 |---|---|
@@ -38,14 +38,14 @@ release this guide was published with; the current one is listed at
 <https://github.com/dbexpertai/dbdiagnostics/releases>.
 
 ```bash
-CHART=oci://ghcr.io/dbexpertai/charts/dbdiagnostics
-helm install dbd $CHART --version 1.1.2-30 \
-  --namespace dbdiagnostics --create-namespace \
+CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
+helm install dbexpertai $CHART --version 1.1.2-31 \
+  --namespace dbexpertai --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
   --set auth.jwtSecret="$(openssl rand -base64 48)" \
   --set ingress.enabled=true \
-  --set ingress.hosts[0].host=dbd.example.com \
+  --set ingress.hosts[0].host=dbexpertai.example.com \
   --set ingress.hosts[0].paths[0].path=/ \
   --set ingress.hosts[0].paths[0].pathType=Prefix
 ```
@@ -53,8 +53,8 @@ helm install dbd $CHART --version 1.1.2-30 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbd $CHART --version 1.1.2-30 \
-  --namespace dbdiagnostics --create-namespace \
+helm install dbexpertai $CHART --version 1.1.2-31 \
+  --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
   --set auth.jwtSecret="$(openssl rand -base64 48)"
@@ -81,15 +81,15 @@ exists; it appears within about a minute. Then install [Helm](https://helm.sh/do
 and the chart, with the web UI on a port of the server itself:
 
 ```bash
-CHART=oci://ghcr.io/dbexpertai/charts/dbdiagnostics
-helm install dbd $CHART --version 1.1.2-30 \
-  --namespace dbdiagnostics --create-namespace \
+CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
+helm install dbexpertai $CHART --version 1.1.2-31 \
+  --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
   --set auth.jwtSecret="$(openssl rand -base64 48)" \
   --set service.type=NodePort
 
-kubectl -n dbdiagnostics get svc dbd-dbdiagnostics -o jsonpath='{.spec.ports[0].nodePort}{"\n"}'
+kubectl -n dbexpertai get svc dbexpertai -o jsonpath='{.spec.ports[0].nodePort}{"\n"}'
 ```
 
 Open `https://<the server's address>:<that port>`. The certificate is self-signed until you
@@ -108,10 +108,10 @@ On a first install, with the embedded PostgreSQL:
 
 ```
 NAME                                      READY   STATUS     RESTARTS
-dbd-dbdiagnostics-init-1-680943aa-xxxxx   1/1     Running    0          <- restore + migrations
-dbd-dbdiagnostics-postgresql-0            1/1     Running    0
-dbd-dbdiagnostics-scheduler-...           0/1     Init:0/1   0          <- waiting for the Job
-dbd-dbdiagnostics-web-...                 0/1     Init:0/1   0          <- waiting for the Job
+dbexpertai-init-1-680943aa-xxxxx            1/1     Running    0          <- restore + migrations
+dbexpertai-postgresql-0                   1/1     Running    0
+dbexpertai-scheduler-...                  0/1     Init:0/1   0          <- waiting for the Job
+dbexpertai-web-...                        0/1     Init:0/1   0          <- waiting for the Job
 ```
 
 The web and scheduler pods show `Init:0/1` until the init Job has prepared the database for this
@@ -120,8 +120,8 @@ last act and each pod's `wait-for-schema` init container waits for it. A pod's l
 waiting for:
 
 ```bash
-kubectl -n dbdiagnostics logs deploy/dbd-dbdiagnostics-web -c wait-for-schema
-kubectl -n dbdiagnostics logs job/dbd-dbdiagnostics-init-1-680943aa   # the name is in the chart's NOTES
+kubectl -n dbexpertai logs deploy/dbexpertai-web -c wait-for-schema
+kubectl -n dbexpertai logs job/dbexpertai-init-1-680943aa   # the name is in the chart's NOTES
 ```
 
 `--wait` works on install and on upgrade: the Job is an ordinary resource of the release, not a
@@ -136,12 +136,12 @@ install time: a blocked port shows up later as a monitored server that never col
 install:
 
 ```bash
-kubectl -n dbdiagnostics exec deploy/dbd-dbdiagnostics-web -- \
+kubectl -n dbexpertai exec deploy/dbexpertai-web -- \
   /usr/local/bin/entrypoint.sh connection-check
 ```
 
 The same check is in the console under **Settings → License & cloud → Connection check**, and on
-a non-Kubernetes install as `dbdiagnostics --connection-check`. It tests the install's own
+a non-Kubernetes install as `dbexpertai --connection-check`. It tests the install's own
 database, the name and the HTTPS answer of app.dbexpert.ai, the ServiceAccount token and the
 cluster identity, and for every active monitored server that its name resolves and its port
 answers. It does not sign in to a monitored server; the Test button of that server does. Each
@@ -170,7 +170,7 @@ database backup does **not** protect you. It lives on the persistent volume at `
 annotated `helm.sh/resource-policy: keep`, and the first thing to do after installing is:
 
 ```bash
-kubectl -n dbdiagnostics exec deploy/dbd-dbdiagnostics-web -- cat /data/taxonomy.key
+kubectl -n dbexpertai exec deploy/dbexpertai-web -- cat /data/taxonomy.key
 ```
 
 Store that where you store your other secrets — or skip the step entirely and supply the key
@@ -178,13 +178,14 @@ yourself, which is the better answer in production because it puts the key where
 are already backed up:
 
 ```bash
-kubectl -n dbdiagnostics create secret generic tax-key   --from-literal=taxonomy.key="$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=')"
+kubectl -n dbexpertai create secret generic tax-key   --from-literal=taxonomy.key="$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=')"
 helm upgrade … --set taxonomyKey.existingSecret=tax-key
 ```
 
 That mount is **read-only and authoritative**: the pods read the key from exactly that Secret,
 so a pod can never borrow another install's key or generate a second one beside yours. The same
-value is how you carry a key over from an Ubuntu install (`/etc/dbdiagnostics/taxonomy.key`).
+value is how you carry a key over from an Ubuntu install (`taxonomy.key` in its install folder, or in
+`/etc/dbexpertai`; `/etc/dbdiagnostics` before the rename).
 
 The init Job creates the key when none exists and then verifies that the detection content is
 encrypted; it fails rather than finish an install without the key.
@@ -206,7 +207,7 @@ arbitrate it, deliberately — the deployment shape **is** the guarantee.
 ## Licensing is per CLUSTER here, not per node
 
 ```bash
-kubectl -n dbdiagnostics exec deploy/dbd-dbdiagnostics-web -- \
+kubectl -n dbexpertai exec deploy/dbexpertai-web -- \
   /usr/local/bin/entrypoint.sh machine-code
 ```
 
@@ -260,14 +261,14 @@ before:
 pg_dump -h <your PostgreSQL host> -U dbexpert_adm -Fc -d dbanalytics -f dbanalytics-before-upgrade.dump
 
 # 2. The key the detection content is encrypted with. A database backup does not include it.
-kubectl -n dbdiagnostics exec deploy/dbd-dbdiagnostics-web -- cat /data/taxonomy.key > taxonomy.key
+kubectl -n dbexpertai exec deploy/dbexpertai-web -- cat /data/taxonomy.key > taxonomy.key
 ```
 
 Keep both files together and off the cluster. The embedded database is for evaluation and has
 no backup of its own. Then upgrade:
 
 ```bash
-helm upgrade dbd $CHART --version 1.1.2-30 --reset-then-reuse-values
+helm upgrade dbexpertai $CHART --version 1.1.2-31 --namespace dbexpertai --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -306,8 +307,8 @@ wait for that mark, so the new release never runs on the old schema. Meanwhile:
 Read the Job's log — the summary line is the only record of what the upgrade did to the schema:
 
 ```bash
-kubectl -n dbdiagnostics get jobs
-kubectl -n dbdiagnostics logs job/<the init job of this revision>
+kubectl -n dbexpertai get jobs
+kubectl -n dbexpertai logs job/<the init job of this revision>
 ```
 
 **Rolling back to an older image is not supported.** Migrations are not reversed, and a pod of
@@ -317,6 +318,43 @@ database from the backup taken before the upgrade, then roll back.
 Upgrading from a chart of v1.1.2.13 or earlier leaves that chart's hook Jobs
 (`…-init-1`, `…-init-2`) behind, because Helm does not own hook resources. They are finished and
 harmless; delete them with `kubectl delete job` when you no longer want their logs.
+
+## Upgrading an install made before the rename
+
+Before the rename this chart, its image and its scripts were called dbdiagnostics:
+`oci://ghcr.io/dbexpertai/charts/dbdiagnostics`, `ghcr.io/dbexpertai/dbdiagnostics`,
+`dbd-airgap-install.sh`, and in the examples namespace `dbdiagnostics` and release `dbd`.
+An install made then keeps working, and keeps its names when it is upgraded:
+
+* **Keep the namespace and the release name** it was installed with (`helm list -A` shows
+  them, with chart `dbdiagnostics-…`).
+* **Add `--set legacyName=dbdiagnostics`.** Every name the chart renders comes from its own
+  name: the resources (`dbd-dbdiagnostics-web` …), the labels every selector matches, and the
+  two volumes your database and `taxonomy.key` are on (`dbd-dbdiagnostics-data`,
+  `pgdata-dbd-dbdiagnostics-postgresql-0`). With `legacyName` the chart renders all of them as
+  before. Without it the upgrade would create new, empty volumes; the chart refuses it when it
+  can see the old ones, and says which value to add. (`helm template` and a client-side dry run
+  cannot see the cluster, so do not count on the refusal.)
+
+  ```bash
+  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-31 \
+    --namespace dbdiagnostics --reset-then-reuse-values --set legacyName=dbdiagnostics \
+    --set image.repository=ghcr.io/dbexpertai/dbexpertai --set image.tag=""
+  ```
+
+* **The image.** A values file that names `ghcr.io/dbexpertai/dbdiagnostics` still works: every
+  release is published under that name too until v1.2. A values file that pins `image.tag` to an
+  older release must be changed, or the new chart runs the old program; `--set image.tag=""`
+  takes the chart's own release.
+* **Secrets and the key stay as they are.** `--reset-then-reuse-values` keeps the database
+  password, the login-token secret and `taxonomyKey.existingSecret` of the release. Nothing is
+  regenerated.
+* **Air-gapped, installed with `dbd-airgap-install.sh`.** Run `dbexpertai-airgap-install.sh` from
+  the new bundle, as for a new install. It finds the release (`helm list`, chart name), upgrades
+  it in its own namespace under its own name with `legacyName=dbdiagnostics`, and takes the
+  secrets from `dbd-secrets.env` (in the bundle folder, the folder above, an old bundle folder
+  beside it, or `--secrets <file>`), or from the cluster when the file is gone. It never
+  generates new secrets for an install that has some.
 
 ## What was tested
 
@@ -368,50 +406,52 @@ connection once. A cluster that allows no egress at all still installs and runs.
 The cluster cannot pull from `ghcr.io`, so the chart and the images are carried in.
 
 **The bundle (recommended).** Every release has one file with everything in it:
-`dbdiagnostics-airgap-x64.tar.gz` on the release page
+`dbexpertai-airgap-x64.tar.gz` on the release page
 (<https://github.com/dbexpertai/dbdiagnostics/releases>), about 600 MB. It holds the chart, the
 application image and the PostgreSQL image (linux/amd64, docker-archive), an SBOM of each image,
 `SHA256SUMS`, a `README.txt`, and three scripts. Scan it, carry it in, and in the unpacked
 folder:
 
 ```bash
-bash dbd-airgap-install.sh --registry <your registry>/<project>   # pushes both images there
+bash dbexpertai-airgap-install.sh --registry <your registry>/<project>   # pushes both images there
 # or, without a registry, after importing both .tar files on every node:
-bash dbd-airgap-install.sh --no-registry
+bash dbexpertai-airgap-install.sh --no-registry
 ```
 
 The script checks the files, the cluster and its storage, creates and keeps the secrets
-(`dbd-secrets.env`, next to the files: keep it), installs with the embedded PostgreSQL and
+(`dbexpertai-secrets.env`, next to the files: keep it), installs with the embedded PostgreSQL and
 waits until the console answers. `--dry-run` checks the files and renders the chart with your
 settings, without touching the cluster or writing into the folder.
-`bash dbd-airgap-diagnose.sh` collects what support needs into one archive, reading no Secret.
-`dbd-airgap-download.sh` builds the same folder from the internet, for a team that prefers to
+The same command upgrades an install made from an earlier bundle, keeping its names and
+secrets (see [Upgrading an install made before the rename](#upgrading-an-install-made-before-the-rename)).
+`bash dbexpertai-airgap-diagnose.sh` collects what support needs into one archive, reading no Secret.
+`dbexpertai-airgap-download.sh` builds the same folder from the internet, for a team that prefers to
 fetch it itself.
 
 **By hand.** On a machine with internet access:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version 1.1.2-30
-TAG=$(helm show chart dbdiagnostics-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
-docker pull ghcr.io/dbexpertai/dbdiagnostics:$TAG
-docker save ghcr.io/dbexpertai/dbdiagnostics:$TAG -o dbdiagnostics-image.tar
+helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-31
+TAG=$(helm show chart dbexpertai-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
+docker pull ghcr.io/dbexpertai/dbexpertai:$TAG
+docker save ghcr.io/dbexpertai/dbexpertai:$TAG -o dbexpertai-image.tar
 ```
 
-Carry `dbdiagnostics-*.tgz` and `dbdiagnostics-image.tar` to the cluster. Then make the image
+Carry `dbexpertai-*.tgz` and `dbexpertai-image.tar` to the cluster. Then make the image
 available there, one of two ways:
 
-* **A registry inside your network.** `docker load -i dbdiagnostics-image.tar`, tag and push it
-  to that registry, and install with `--set image.repository=<your registry>/dbdiagnostics`
+* **A registry inside your network.** `docker load -i dbexpertai-image.tar`, tag and push it
+  to that registry, and install with `--set image.repository=<your registry>/dbexpertai`
   (and `--set imagePullSecrets[0].name=<secret>` when the registry asks for a login).
 * **k3s without a registry.** Import the file on every node:
-  `sudo k3s ctr images import dbdiagnostics-image.tar`.
+  `sudo k3s ctr images import dbexpertai-image.tar`.
 
 Install from the chart file instead of the address, with the same settings as in
 [Quick start](#quick-start):
 
 ```bash
-helm install dbd ./dbdiagnostics-*.tgz \
-  --namespace dbdiagnostics --create-namespace \
+helm install dbexpertai ./dbexpertai-*.tgz \
+  --namespace dbexpertai --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
   --set auth.jwtSecret="$(openssl rand -base64 48)"
