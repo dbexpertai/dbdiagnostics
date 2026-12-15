@@ -39,7 +39,7 @@ release this guide was published with; the current one is listed at
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.1.2-39 \
+helm install dbexpertai $CHART --version 1.1.2-41 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
@@ -53,7 +53,7 @@ helm install dbexpertai $CHART --version 1.1.2-39 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbexpertai $CHART --version 1.1.2-39 \
+helm install dbexpertai $CHART --version 1.1.2-41 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -82,7 +82,7 @@ and the chart, with the web UI on a port of the server itself:
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.1.2-39 \
+helm install dbexpertai $CHART --version 1.1.2-41 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -273,7 +273,7 @@ Keep both files together and off the cluster. The embedded database is for evalu
 no backup of its own. Then upgrade:
 
 ```bash
-helm upgrade dbexpertai $CHART --version 1.1.2-39 --namespace dbexpertai --reset-then-reuse-values
+helm upgrade dbexpertai $CHART --version 1.1.2-41 --namespace dbexpertai --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -342,7 +342,7 @@ An install made then keeps working, and keeps its names when it is upgraded:
   cannot see the cluster, so do not count on the refusal.)
 
   ```bash
-  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-39 \
+  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-41 \
     --namespace dbdiagnostics --reset-then-reuse-values --set legacyName=dbdiagnostics \
     --set image.repository=ghcr.io/dbexpertai/dbexpertai --set image.tag=""
   ```
@@ -382,8 +382,8 @@ Not tested: OpenShift, EKS, GKE and AKS, and Helm earlier than 3.14.
 
 ## What this image does not support
 
-* **The local AI chat.** It needs an ollama runtime; in a cluster that is an optional sidecar,
-  off by default (`CHAT_ENABLED`).
+* **The local AI model.** It needs an ollama runtime, which this image does not carry. The
+  assistant still works with your own cloud AI account (Settings → AI).
 * **arm64.** The tarball is an x86_64 PyInstaller bundle. The macOS arm64 artifact is a different
   platform, not a substitute.
 
@@ -402,6 +402,7 @@ app.dbexpert.ai:
 | Pairing with your dbexpert.ai account (after activation, or when an organization licence is installed online) | The community key or pairing token, the install's host name (in a pod, the pod name), its machine code, the operating system, and the release it runs with its build target and build date. | Yes: an offline licence key needs no connection at all. |
 | The licence heartbeat (scheduler) | The install's own token for app.dbexpert.ai (issued at pairing), the release it runs with its build target and build date (so your account can show when a newer release exists) and, while the online monitor is on, the address of this console on your network if you entered one. No names; the count field it carries is always 0. | It stops by itself when the app cannot be reached; a paired licence then runs on its grace period, an offline key is unaffected. |
 | The online monitor | **Off until an administrator turns it on.** Then: findings, with the names read from your systems replaced by stand-ins before they leave (`host-3f9q…`, `user-…`, `db-…`) and free text withheld. The table that maps stand-ins back to names never leaves the install. Sent as you typed it: the display name you gave a monitored server, unless it is a host name or an address. | It is off by default. Settings → License & cloud shows exactly what would be sent, and can download a report of it. |
+| The assistant with a cloud AI provider | **Off until an administrator connects their own AI account** (Anthropic or any OpenAI-compatible service) in Settings → AI; the local model, which runs on this server, sends nothing. Then, when someone asks it to explain a finding: the published description of the check and its curated fix, the engine and its major version, the finding's status, severity and dates, and how many rows the check returned. No names of servers, databases, objects or users, no rows, no query text. The request goes from this install straight to your provider under your account; what happens to it there is your responsibility and your provider's, not dbexpertAI's. | Yes: leave it on the local model, or switch the assistant off. Settings → AI lists every request with exactly what was sent. |
 
 A new install opens on the activation screen, so an install with no licence key does ask for the
 connection once. A cluster that allows no egress at all still installs and runs.
@@ -436,7 +437,7 @@ fetch it itself.
 **By hand.** On a machine with internet access:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-39
+helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-41
 TAG=$(helm show chart dbexpertai-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
 docker pull ghcr.io/dbexpertai/dbexpertai:$TAG
 docker save ghcr.io/dbexpertai/dbexpertai:$TAG -o dbexpertai-image.tar
