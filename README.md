@@ -91,8 +91,8 @@ have one; a cluster built with kubeadm has none until a storage provisioner is i
    CREATE DATABASE dbanalytics OWNER dbexpert_adm;
    ```
 
-2. Install the chart. Its version is the release with the last part after a dash: release
-   `v1.1.2.15` is chart `1.1.2-15`. The [latest release](https://github.com/dbexpertai/dbdiagnostics/releases/latest)
+2. Install the chart. Its version is the release without the `v`: release `v1.2.0` is chart
+   `1.2.0`. The [latest release](https://github.com/dbexpertai/dbdiagnostics/releases/latest)
    shows the command with the current version.
 
    ```bash
