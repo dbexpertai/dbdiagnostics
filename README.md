@@ -5,7 +5,7 @@ evidence for it. It runs on your own server and connects to your database from t
 
 The Community Edition is free. One install monitors one database server. It supports SQL Server,
 Oracle, PostgreSQL, MySQL and MariaDB, ClickHouse, MongoDB and IBM Db2, from every install:
-Windows, Ubuntu, macOS and Kubernetes.
+Windows, Ubuntu, Oracle Linux, macOS and Kubernetes.
 
 This repository holds the downloads, the install steps and the [licence](LICENSE). The product
 is proprietary; its source is not published.
@@ -15,10 +15,11 @@ is proprietary; its source is not published.
 | Platform | Requires | Download |
 |---|---|---|
 | Windows | Windows Server 2019, 2022 or 2025 | [dbexpertAI for Windows](https://app.dbexpert.ai/api/downloads/public/windows) (ISO, about 5 GB) |
-| Ubuntu 26.04 LTS | x86_64 | [dbdiagnostics-ubuntu-26.04-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-26.04-x64.tar) |
-| Ubuntu 24.04 LTS | x86_64 | [dbdiagnostics-ubuntu-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-x64.tar) |
-| Ubuntu 22.04 LTS | x86_64 | [dbdiagnostics-ubuntu-22.04-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-ubuntu-22.04-x64.tar) |
-| macOS | macOS 13 or later, Apple Silicon | [dbdiagnostics-macos-arm64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbdiagnostics-macos-arm64.tar) |
+| Ubuntu 26.04 LTS | x86_64 | [dbexpertai-ubuntu-26.04-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbexpertai-ubuntu-26.04-x64.tar) |
+| Ubuntu 24.04 LTS | x86_64 | [dbexpertai-ubuntu-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbexpertai-ubuntu-x64.tar) |
+| Ubuntu 22.04 LTS | x86_64 | [dbexpertai-ubuntu-22.04-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbexpertai-ubuntu-22.04-x64.tar) |
+| Oracle Linux 9 (also meant for RHEL, Rocky and AlmaLinux 9) | x86_64 | [dbexpertai-oraclelinux-9-x64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbexpertai-oraclelinux-9-x64.tar) |
+| macOS | macOS 13 or later, Apple Silicon | [dbexpertai-macos-arm64.tar](https://github.com/dbexpertai/dbdiagnostics/releases/latest/download/dbexpertai-macos-arm64.tar) |
 | Kubernetes | x86_64 nodes, Helm 3.14 or later, PostgreSQL 19 | [Helm chart](#kubernetes), [full guide](KUBERNETES.md) |
 
 Every release lists the checksums of its files in `SHA256SUMS.txt`. The Windows installer is
@@ -40,19 +41,31 @@ answers for an unattended run.
 
 ```bash
 mkdir -p ~/dbexpertAI-install
-tar -xf dbdiagnostics-ubuntu-x64.tar -C ~/dbexpertAI-install
+tar -xf dbexpertai-ubuntu-x64.tar -C ~/dbexpertAI-install
 cd ~/dbexpertAI-install && sudo ./setup-ubuntu.sh
 ```
 
-That is the Ubuntu 24.04 file. On Ubuntu 26.04 use `dbdiagnostics-ubuntu-26.04-x64.tar`, on 22.04 use
-`dbdiagnostics-ubuntu-22.04-x64.tar`; each Ubuntu version has its own build. Then open
+That is the Ubuntu 24.04 file. On Ubuntu 26.04 use `dbexpertai-ubuntu-26.04-x64.tar`, on 22.04 use
+`dbexpertai-ubuntu-22.04-x64.tar`; each Ubuntu version has its own build. Then open
 `https://localhost:8081`.
+
+### Oracle Linux 9
+
+```bash
+mkdir -p ~/dbexpertAI-install
+tar -xf dbexpertai-oraclelinux-9-x64.tar -C ~/dbexpertAI-install
+cd ~/dbexpertAI-install && sudo ./setup-oracle-linux.sh
+```
+
+The installer gets missing system packages with `dnf` and Microsoft's SQL Server driver from
+packages.microsoft.com, so the server needs to reach both. It opens port 8081 in firewalld. Then
+open `https://localhost:8081`. Tested on Oracle Linux 9.8, not yet on RHEL, Rocky or AlmaLinux.
 
 ### macOS
 
 ```bash
 mkdir -p ~/dbexpertAI-install
-tar -xf dbdiagnostics-macos-arm64.tar -C ~/dbexpertAI-install
+tar -xf dbexpertai-macos-arm64.tar -C ~/dbexpertAI-install
 cd ~/dbexpertAI-install && sudo ./setup-macos.sh
 ```
 
@@ -83,8 +96,8 @@ have one; a cluster built with kubeadm has none until a storage provisioner is i
    shows the command with the current version.
 
    ```bash
-   helm install dbd oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version <chart version> \
-     --namespace dbdiagnostics --create-namespace \
+   helm install dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version <chart version> \
+     --namespace dbexpertai --create-namespace \
      --set postgresql.external.host=<your PostgreSQL host> \
      --set postgresql.external.password='...' \
      --set auth.jwtSecret="$(openssl rand -base64 48)"
@@ -97,7 +110,7 @@ have one; a cluster built with kubeadm has none until a storage provisioner is i
 3. Open the console:
 
    ```bash
-   kubectl -n dbdiagnostics port-forward svc/dbd-dbdiagnostics 8081:8081
+   kubectl -n dbexpertai port-forward svc/dbd-dbexpertai 8081:8081
    # then open https://localhost:8081
    ```
 
@@ -105,15 +118,15 @@ have one; a cluster built with kubeadm has none until a storage provisioner is i
    database does not include it:
 
    ```bash
-   kubectl -n dbdiagnostics exec deploy/dbd-dbdiagnostics-web -- cat /data/taxonomy.key
+   kubectl -n dbexpertai exec deploy/dbd-dbexpertai-web -- cat /data/taxonomy.key
    ```
 
 5. Upgrade to a later release. Allow about ten minutes; the account, the activation and the
    monitored servers are kept.
 
    ```bash
-   helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version <new chart version> \
-     --namespace dbdiagnostics --reset-then-reuse-values
+   helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version <new chart version> \
+     --namespace dbexpertai --reset-then-reuse-values
    ```
 
 Tested on real clusters with the published chart and image: k3s on one server, managed
@@ -122,7 +135,7 @@ The [full guide](KUBERNETES.md#what-was-tested) has the list, including what was
 The same guide travels inside the chart:
 
 ```bash
-helm show readme oci://ghcr.io/dbexpertai/charts/dbdiagnostics --version <chart version>
+helm show readme oci://ghcr.io/dbexpertai/charts/dbexpertai --version <chart version>
 ```
 
 ## First start
@@ -144,8 +157,8 @@ Most installs that do not work cannot reach something. Ask the install what:
 | Install | Command |
 |---|---|
 | In the console | Settings → License & cloud → Connection check |
-| Ubuntu, macOS | `sudo /opt/dbexpertAI/bin/dbdiagnostics --connection-check` (macOS: `/usr/local/dbexpertAI/bin/dbdiagnostics`) |
-| Kubernetes | `kubectl -n dbdiagnostics exec deploy/dbd-dbdiagnostics-web -- /usr/local/bin/entrypoint.sh connection-check` |
+| Linux, macOS | `sudo /opt/dbexpertAI/bin/dbexpertai --connection-check` (macOS: `/usr/local/dbexpertAI/bin/dbexpertai`) |
+| Kubernetes | `kubectl -n dbexpertai exec deploy/dbd-dbexpertai-web -- /usr/local/bin/entrypoint.sh connection-check` |
 
 It tests the install's own database, app.dbexpert.ai and every monitored server: the name
 resolves and the port answers. Each failed line says what to change. What usually fails depends
