@@ -30,16 +30,15 @@ cluster built with kubeadm comes with none until a storage provisioner is instal
 `helm install` reports success and every pod stays `Pending`.
 
 The chart is published with every release. Its version is
-the release with the last part after a dash (release v1.1.2.14 is chart `1.1.2-14`), because Helm
-wants three-part versions. **Always pass `--version`.** Helm reads the part after the dash as a
-pre-release and skips it when no version is given, so a command without `--version` ends in
-`Could not locate a version matching provided version string`. The commands below name the
+the release without the `v`: release v1.2.0 is chart `1.2.0`. (Releases before v1.2.0 had a fourth
+part, which their chart carries after a dash: v1.1.2.49 is chart `1.1.2-49`.) **Always pass
+`--version`**, so that you know which release you install. The commands below name the
 release this guide was published with; the current one is listed at
 <https://github.com/dbexpertai/dbdiagnostics/releases>.
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.1.2-49 \
+helm install dbexpertai $CHART --version 1.2.0 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
@@ -53,7 +52,7 @@ helm install dbexpertai $CHART --version 1.1.2-49 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbexpertai $CHART --version 1.1.2-49 \
+helm install dbexpertai $CHART --version 1.2.0 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -82,7 +81,7 @@ and the chart, with the web UI on a port of the server itself:
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.1.2-49 \
+helm install dbexpertai $CHART --version 1.2.0 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -273,7 +272,7 @@ Keep both files together and off the cluster. The embedded database is for evalu
 no backup of its own. Then upgrade:
 
 ```bash
-helm upgrade dbexpertai $CHART --version 1.1.2-49 --namespace dbexpertai --reset-then-reuse-values
+helm upgrade dbexpertai $CHART --version 1.2.0 --namespace dbexpertai --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -342,13 +341,13 @@ An install made then keeps working, and keeps its names when it is upgraded:
   cannot see the cluster, so do not count on the refusal.)
 
   ```bash
-  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-49 \
+  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.0 \
     --namespace dbdiagnostics --reset-then-reuse-values --set legacyName=dbdiagnostics \
     --set image.repository=ghcr.io/dbexpertai/dbexpertai --set image.tag=""
   ```
 
-* **The image.** A values file that names `ghcr.io/dbexpertai/dbdiagnostics` still works: every
-  release is published under that name too until v1.2. A values file that pins `image.tag` to an
+* **The image.** A values file that names `ghcr.io/dbexpertai/dbdiagnostics` must be changed: since
+  v1.2.0 releases are published as `ghcr.io/dbexpertai/dbexpertai` only. A values file that pins `image.tag` to an
   older release must be changed, or the new chart runs the old program; `--set image.tag=""`
   takes the chart's own release.
 * **Secrets and the key stay as they are.** `--reset-then-reuse-values` keeps the database
@@ -437,7 +436,7 @@ fetch it itself.
 **By hand.** On a machine with internet access:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.1.2-49
+helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.0
 TAG=$(helm show chart dbexpertai-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
 docker pull ghcr.io/dbexpertai/dbexpertai:$TAG
 docker save ghcr.io/dbexpertai/dbexpertai:$TAG -o dbexpertai-image.tar
