@@ -92,7 +92,7 @@ have one; a cluster built with kubeadm has none until a storage provisioner is i
    ```
 
 2. Install the chart. Its version is the release without the `v`: release `v1.2.0` is chart
-   `1.2.0`. The [latest release](https://github.com/dbexpertai/dbdiagnostics/releases/latest)
+   `1.2.0`. A fourth part follows a dash, without a leading zero: `v1.2.1.01` is `1.2.1-1`. The [latest release](https://github.com/dbexpertai/dbdiagnostics/releases/latest)
    shows the command with the current version.
 
    ```bash
@@ -149,6 +149,28 @@ upload your own certificate later in Settings.
    your key. On a server with no internet connection, get the key at
    [app.dbexpert.ai/activate](https://app.dbexpert.ai/activate) on any other device and paste it.
 3. **Add your database** and wait for the first findings.
+
+## Upgrade and backups
+
+Upgrading is installing the new release over the old one; the account, the licence, the monitored
+servers, the findings and the settings are kept. (On Kubernetes see step 5 above.)
+
+Since v1.2.1.01 an upgrade takes a backup **only when you ask for it**. Without one there is no way
+back to the old version, so we recommend it:
+
+| Install | Upgrade, with a backup first |
+|---|---|
+| Windows | `setup.exe --with-backup` from the new ISO, in a Command Prompt run as administrator |
+| Ubuntu | `sudo ./setup-ubuntu.sh --with-backup` from the new release's folder |
+| Oracle Linux 9 | `sudo ./setup-oracle-linux.sh --with-backup` from the new release's folder |
+| macOS | `sudo ./setup-macos.sh --with-backup` from the new release's folder |
+
+The installer first shows the free disk space. With too little room it stops before it changes
+anything, and the old version keeps running.
+
+An admin can also take a backup, and switch nightly backups on, in the web interface under
+**Help & maintenance**, which lists the commands for that server too, including the one that puts a
+backup back.
 
 ## Check the connections
 
