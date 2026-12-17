@@ -30,15 +30,15 @@ cluster built with kubeadm comes with none until a storage provisioner is instal
 `helm install` reports success and every pod stays `Pending`.
 
 The chart is published with every release. Its version is
-the release without the `v`: release v1.2.0 is chart `1.2.0`. (Releases before v1.2.0 had a fourth
-part, which their chart carries after a dash: v1.1.2.49 is chart `1.1.2-49`.) **Always pass
+the release without the `v` and without leading zeros: release v1.2.02 is chart `1.2.2`. An older release with a fourth part
+carries it after a dash, without a leading zero: v1.2.1.01 is chart `1.2.1-1`. **Always pass
 `--version`**, so that you know which release you install. The commands below name the
 release this guide was published with; the current one is listed at
 <https://github.com/dbexpertai/dbdiagnostics/releases>.
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.2.1-1 \
+helm install dbexpertai $CHART --version 1.2.2 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
@@ -52,7 +52,7 @@ helm install dbexpertai $CHART --version 1.2.1-1 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbexpertai $CHART --version 1.2.1-1 \
+helm install dbexpertai $CHART --version 1.2.2 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -81,7 +81,7 @@ and the chart, with the web UI on a port of the server itself:
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.2.1-1 \
+helm install dbexpertai $CHART --version 1.2.2 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -272,7 +272,7 @@ Keep both files together and off the cluster. The embedded database is for evalu
 no backup of its own. Then upgrade:
 
 ```bash
-helm upgrade dbexpertai $CHART --version 1.2.1-1 --namespace dbexpertai --reset-then-reuse-values
+helm upgrade dbexpertai $CHART --version 1.2.2 --namespace dbexpertai --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -341,7 +341,7 @@ An install made then keeps working, and keeps its names when it is upgraded:
   cannot see the cluster, so do not count on the refusal.)
 
   ```bash
-  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.1-1 \
+  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.2 \
     --namespace dbdiagnostics --reset-then-reuse-values --set legacyName=dbdiagnostics \
     --set image.repository=ghcr.io/dbexpertai/dbexpertai --set image.tag=""
   ```
@@ -381,8 +381,8 @@ Not tested: OpenShift, EKS, GKE and AKS, and Helm earlier than 3.14.
 
 ## What this image does not support
 
-* **The local AI model.** It needs an ollama runtime, which this image does not carry. The
-  assistant still works with your own cloud AI account (Settings → AI).
+* **The local AI model.** It is set up as a service of the operating system, which a container
+  does not have. The assistant still works with your own cloud AI account (Settings → AI).
 * **arm64.** The tarball is an x86_64 PyInstaller bundle. The macOS arm64 artifact is a different
   platform, not a substitute.
 
@@ -436,7 +436,7 @@ fetch it itself.
 **By hand.** On a machine with internet access:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.1-1
+helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.2
 TAG=$(helm show chart dbexpertai-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
 docker pull ghcr.io/dbexpertai/dbexpertai:$TAG
 docker save ghcr.io/dbexpertai/dbexpertai:$TAG -o dbexpertai-image.tar
