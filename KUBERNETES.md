@@ -38,7 +38,7 @@ release this guide was published with; the current one is listed at
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.2.11 \
+helm install dbexpertai $CHART --version 1.2.12 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.external.host=pg.internal \
   --set postgresql.external.password='…' \
@@ -52,7 +52,7 @@ helm install dbexpertai $CHART --version 1.2.11 \
 Evaluating, with no PostgreSQL to hand:
 
 ```bash
-helm install dbexpertai $CHART --version 1.2.11 \
+helm install dbexpertai $CHART --version 1.2.12 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -81,7 +81,7 @@ and the chart, with the web UI on a port of the server itself:
 
 ```bash
 CHART=oci://ghcr.io/dbexpertai/charts/dbexpertai
-helm install dbexpertai $CHART --version 1.2.11 \
+helm install dbexpertai $CHART --version 1.2.12 \
   --namespace dbexpertai --create-namespace \
   --set postgresql.embedded.enabled=true \
   --set postgresql.embedded.password='…' \
@@ -272,7 +272,7 @@ Keep both files together and off the cluster. The embedded database is for evalu
 no backup of its own. Then upgrade:
 
 ```bash
-helm upgrade dbexpertai $CHART --version 1.2.11 --namespace dbexpertai --reset-then-reuse-values
+helm upgrade dbexpertai $CHART --version 1.2.12 --namespace dbexpertai --reset-then-reuse-values
 ```
 
 `--reset-then-reuse-values` (Helm 3.14 or later), not `--reuse-values`: the plain form keeps the
@@ -341,7 +341,7 @@ An install made then keeps working, and keeps its names when it is upgraded:
   cannot see the cluster, so do not count on the refusal.)
 
   ```bash
-  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.11 \
+  helm upgrade dbd oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.12 \
     --namespace dbdiagnostics --reset-then-reuse-values --set legacyName=dbdiagnostics \
     --set image.repository=ghcr.io/dbexpertai/dbexpertai --set image.tag=""
   ```
@@ -453,7 +453,7 @@ fetch it itself.
 **By hand.** On a machine with internet access:
 
 ```bash
-helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.11
+helm pull oci://ghcr.io/dbexpertai/charts/dbexpertai --version 1.2.12
 TAG=$(helm show chart dbexpertai-*.tgz | awk '/^appVersion:/ {print $2}' | tr -d '"')
 docker pull ghcr.io/dbexpertai/dbexpertai:$TAG
 docker save ghcr.io/dbexpertai/dbexpertai:$TAG -o dbexpertai-image.tar
